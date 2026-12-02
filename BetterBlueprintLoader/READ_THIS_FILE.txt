@@ -19,7 +19,7 @@ On the left are BetterBlueprintLoader and every mod it found. Choose one to see 
     Reset Settings         Puts the mod's settings back to their defaults.
 
 BetterBlueprintLoader's own page has:
-    Main Menu Label        The line at the bottom left of the main menu: how many mods are running.
+    Main Menu Label        The line at the bottom right of the main menu: how many mods are running.
     Main Menu Mods Button  The MODS button on the main menu.
     Restart Mods           Stops every mod and starts them again. Handy when making mods.
     Restart Mods Key       A key that does the same from anywhere: F12 unless you change it.

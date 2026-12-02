@@ -10,7 +10,7 @@ namespace BetterBlueprintLoader;
 /// </summary>
 [ModSetting.Heading("Main menu")]
 [ModSetting.Toggle(ModManager.MenuLabelSetting, "Main Menu Label", Default = true,
-    Description = "Shows how many mods are running, and a mod that crashed the game, at the bottom left of the main menu.")]
+    Description = "Shows how many mods are running, and a mod that crashed the game, at the bottom right of the main menu.")]
 [ModSetting.Toggle(ModManager.MenuButtonSetting, "Main Menu Mods Button", Default = true,
     Description = "Adds a MODS button to the main menu, which opens this tab.")]
 [ModSetting.Heading("Mods")]

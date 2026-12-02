@@ -9,7 +9,7 @@ using UE.UMG;
 namespace BetterBlueprintLoader;
 
 /// <summary>
-/// A line at the bottom left of the main menu: how many mods run, and a mod that crashed the game if one did. The Main
+/// A line at the bottom right of the main menu: how many mods run, and a mod that crashed the game if one did. The Main
 /// Menu Label setting turns it off.
 /// </summary>
 public class MenuLabel : ScreenWidget
@@ -43,14 +43,15 @@ public class MenuLabel : ScreenWidget
             }
         }
         label.text.SetShadowOffset(new FVector2D { X = 1, Y = 1 });
-        // The widget fills the screen and the line sits at its bottom left: placing a small widget at the screen's
+        label.text.SetJustification(ETextJustify.Right);
+        // The widget fills the screen and the line sits at its bottom right: placing a small widget at the screen's
         // corner (ShowAt) left it at the top left for some players, cut off by the screen's top edge.
         var slot = canvas.AddChildToCanvas(label.text);
         if (slot == null) return null;
-        var corner = new FVector2D { X = 0, Y = 1 };
+        var corner = new FVector2D { X = 1, Y = 1 };
         slot.SetAnchors(new FAnchors { Minimum = corner, Maximum = corner });
         slot.SetAlignment(corner);
-        slot.SetPosition(new FVector2D { X = 16, Y = -4 });
+        slot.SetPosition(new FVector2D { X = -16, Y = -4 });
         slot.SetAutoSize(true);
         tree.RootWidget = canvas;
         label.SetVisibility(ESlateVisibility.HitTestInvisible);
