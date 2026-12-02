@@ -1,0 +1,7 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <NeoRuneModTitle>Better Stats</NeoRuneModTitle>
+    <NeoRuneModDescription>Real damage, DPS, armor protection and more in item tooltips, compared with what you have on.</NeoRuneModDescription>
+  </PropertyGroup>
+</Project>

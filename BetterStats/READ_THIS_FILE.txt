@@ -1,0 +1,53 @@
+BETTER STATS
+============
+
+Real damage, DPS, armor protection and more in item tooltips, compared with what you have on.
+
+Item tooltips get the item's numbers under its description, worked out from your hero's stats:
+
+    Melee weapons    damage per hit, DPS, combo time, reach, stagger, POWER / SPEED / AREA bars
+    Ranged weapons   damage uncharged and fully charged, DPS, fire rate, charge, arrow recharge,
+                     POWER / SPEED / AMMO bars
+    Armor            how much less damage the piece makes you take, your gear's protection with it, defence power
+    Artifacts        damage, radius, duration and other effects, defence power
+    Talismans        all three levels, XP, and a companion's health while it's out
+    Enchantment books   what they go on
+
+An arrow shows how the item compares with what you have on: green up is more and better, green down is less and
+better, red is worse. At the blacksmith you see each number at the power you picked, and at the enchantsmith your
+weapon's damage with the Sharpness or Impact book you picked.
+
+Tooltips are compact: press Alt (or R3 on a controller) while one is open to see everything, and again to go back.
+A "!" means the hidden part has something better or worse than what you have on. Tooltips are compact again each
+time you open your inventory or a villager.
+
+To always show everything or always stay compact, or to change the key or controller button, open the game's
+Settings, Mods, Better Stats.
+
+In local co-op each player's tooltips use their own gear and stats.
+
+REQUIREMENTS
+------------
+
+- BetterBlueprintLoader, which must also be installed
+https://www.nexusmods.com/minecraftdungeons2/mods/95
+
+INSTALL
+-------
+
+1. Close the game, and fully close the Minecraft Launcher if you use it.
+
+2. Open your Minecraft Dungeons II Paks folder.
+    Steam: Right click the game in your library, then Manage > Browse local files, then open Dungeons\Content\Paks
+    Minecraft Launcher: C:\XboxGames\Minecraft Dungeons II\Content\Dungeons\Content\Paks
+
+3. Create a folder called ~mods inside the Paks folder if there is not one already.
+
+4. Extract this zip into ~mods, so the files end up in: Paks\~mods\BetterStats
+
+5. Remove All Item Stats (D1 Stats) if you have it, or both will write into the same tooltips.
+
+UNINSTALL
+---------
+
+Delete the BetterStats folder from ~mods.
