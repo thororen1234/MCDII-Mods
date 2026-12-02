@@ -4,7 +4,6 @@ using UE.CommonUI;
 using UE.CoreUObject;
 using UE.Engine;
 using UE.IndicatorSystem;
-using UE.Minimap;
 using UE.Slate;
 using UE.SlateCore;
 using UE.UMG;
@@ -538,8 +537,7 @@ public class EmoteWheel : ScreenWidget
         if (label == null) return null;
         label.SetText(text);
         label.SetJustification(ETextJustify.Center);
-        // The game's font: the engine's default one isn't always cooked into the game.
-        var font = UMinimapHelpersLibrary.GetDefaultFont();
+        var font = label.Font;
         if (font.FontObject != null)
         {
             font.Size = size;

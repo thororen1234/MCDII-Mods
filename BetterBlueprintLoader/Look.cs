@@ -3,7 +3,6 @@ using NeoRune;
 using UE.CoreUObject;
 using UE.Engine;
 using UE.InputCore;
-using UE.Minimap;
 using UE.Slate;
 using UE.SlateCore;
 using UE.UMG;
@@ -12,8 +11,7 @@ namespace BetterBlueprintLoader;
 
 /// <summary>
 /// The Mods page's own controls, for settings the game has no row for here (keybinds, text inputs, colours). They're
-/// drawn as rounded boxes, which need no textures, in the game's font: the engine's default widget images and font
-/// aren't always in the game.
+/// drawn as rounded boxes, which need no textures: the engine's default widget images aren't always in the game.
 /// </summary>
 public static class Look
 {
@@ -53,9 +51,8 @@ public static class Look
         };
     }
 
-    static FTextBlockStyle TextStyle(int size)
+    static FTextBlockStyle TextStyle(FSlateFontInfo font, int size)
     {
-        var font = UMinimapHelpersLibrary.GetDefaultFont();
         font.Size = size;
         return new FTextBlockStyle { Font = font, ColorAndOpacity = Ui.SlateColor(White()), ShadowColorAndOpacity = Ui.Color(0, 0, 0, 0) };
     }
@@ -75,7 +72,7 @@ public static class Look
             BackgroundImageFocused = focused,
             BackgroundImageReadOnly = idle,
             Padding = new FMargin { Left = 8, Top = 5, Right = 8, Bottom = 5 },
-            TextStyle = TextStyle(15),
+            TextStyle = TextStyle(box.WidgetStyle.TextStyle.Font, 15),
             ForegroundColor = Ui.SlateColor(White()),
             BackgroundColor = Ui.SlateColor(Ui.Color(1, 1, 1, 1)),
             ReadOnlyForegroundColor = Ui.SlateColor(Grey()),
@@ -92,7 +89,7 @@ public static class Look
         var selector = UGameplayStatics.SpawnObject(Unreal.ClassOf<PageKey>(), tree) as PageKey;
         if (selector == null) return null;
         selector.WidgetStyle = style;
-        selector.TextStyle = TextStyle(15);
+        selector.TextStyle = TextStyle(selector.TextStyle.Font, 15);
         selector.SetNoKeySpecifiedText("None");
         selector.SetKeySelectionText("Press a key...");
         selector.SetAllowGamepadKeys(true);

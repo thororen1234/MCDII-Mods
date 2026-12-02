@@ -2,7 +2,6 @@ using NeoRune;
 using UE.CommonUI;
 using UE.CoreUObject;
 using UE.Engine;
-using UE.Minimap;
 using UE.SlateCore;
 using UE.UMG;
 
@@ -24,7 +23,7 @@ public class KillCounter : ScreenWidget
     public void Setup()
     {
         // Loaded before any widget is made (loading can let the garbage collector run).
-        var info = UMinimapHelpersLibrary.GetDefaultFont();
+        var info = new FSlateFontInfo();
         var styleClass = Unreal.LoadClass<UCommonTextStyle>(FontStyle);
         if (styleClass != null && UGameplayStatics.SpawnObject(styleClass, this) is UCommonTextStyle style)
         {

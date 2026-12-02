@@ -3,7 +3,6 @@ using NeoRune;
 using UE.CommonUI;
 using UE.CoreUObject;
 using UE.Engine;
-using UE.Minimap;
 using UE.SlateCore;
 using UE.UMG;
 
@@ -143,10 +142,10 @@ public class StatsBar : ScreenWidget
         }
     }
 
-    /// <summary>The game's Minecraft font with an outline, or the default font if it isn't in the game.</summary>
+    /// <summary>The game's Minecraft font with an outline.</summary>
     FSlateFontInfo Font()
     {
-        var info = UMinimapHelpersLibrary.GetDefaultFont();
+        var info = new FSlateFontInfo();
         if (font != null)
         {
             info.FontObject = font;
