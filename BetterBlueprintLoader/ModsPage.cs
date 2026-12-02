@@ -259,7 +259,16 @@ public class ModsPage : UUserWidget
     public void Focused(GameRow row)
     {
         lastFocused = row;
+        if (row.IsHovered()) return;
         listArea?.ScrollWidgetIntoView(row, true, EDescendantScrollDestination.IntoView, 8);
+    }
+
+    /// <summary>Whether a keybind row is waiting for a key.</summary>
+    public bool Capturing()
+    {
+        foreach (var row in rows)
+            if (row != null && UKismetSystemLibrary.IsValid(row) && row.Capturing) return true;
+        return false;
     }
 
     /// <summary>Whether one of the page's rows or buttons has the controller's focus.</summary>
@@ -469,6 +478,17 @@ public class ModsPage : UUserWidget
     }
 
     static string Join(string first, string second) => first == "" ? second : (second == "" ? first : first + "\n" + second);
+
+    /// <summary>The press sound of the page's button rows (the game's settings rows all play it), or null.</summary>
+    public UObject? RowSound()
+    {
+        foreach (var row in rows)
+        {
+            var sound = row != null && UKismetSystemLibrary.IsValid(row) ? row.ButtonSound() : null;
+            if (sound != null) return sound;
+        }
+        return null;
+    }
 
     void SetDetails(string title, string body, string more)
     {
@@ -1130,7 +1150,7 @@ public class ModsPage : UUserWidget
                 inPlace = toggle != null;
                 manager.SetValue(folder, setting.Id, on ? "true" : "false");
                 inPlace = false;
-                toggle?.SetToggle(on);
+                toggle?.SetToggle(on, true);
                 break;
             case "next":
                 var next = NextChoice(folder, setting, value);
@@ -1201,7 +1221,7 @@ public class ModsPage : UUserWidget
                     refreshWanted = true;
                     return;
                 }
-                enabled.SetToggle(manager.IsOn(selected));
+                enabled.SetToggle(manager.IsOn(selected), true);
                 stateLine?.SetText(StateLine());
                 return;
             case "up":
@@ -1302,7 +1322,9 @@ public class PageButton : UButton
     void Clicked()
     {
         // A row without an action only shows its details.
-        if (Action != "") page?.Clicked(Index, Action);
+        if (Action == "") return;
+        Sounds.Click(this);
+        page?.Clicked(Index, Action);
     }
 
     void Hovered() => page?.Hovered(Index, Action);

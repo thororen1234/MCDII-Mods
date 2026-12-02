@@ -1,12 +1,16 @@
 using NeoRune;
+using UE.AkAudio;
 using UE.Angelscript;
+using UE.CommonUI;
 using UE.CoreUObject;
 using UE.Engine;
 using UE.InputCore;
+using UE.MSAudioRuntime;
 using UE.OreUI;
 using UE.SlateCore;
 using UE.SpicewoodUI;
 using UE.SWSettings;
+using UE.SWUIConfig;
 using UE.UMG;
 
 namespace BetterBlueprintLoader;
@@ -38,6 +42,7 @@ public class GameRow : UUserWidget
     public int Index;
     public string Action;
     bool lit;
+    public bool Capturing => capturing;
     // A slider's range and value.
     double min;
     double max;
@@ -45,6 +50,7 @@ public class GameRow : UUserWidget
     double value;
     bool percentage;
     bool dragging;
+    double slideSound;
     // Keys: waiting for the key to set, and for which of the two.
     bool capturing;
     bool captureSecondary;
@@ -157,14 +163,13 @@ public class GameRow : UUserWidget
         buttonLabel?.SetText(buttonText);
     }
 
-    /// <summary>A toggle's state: its ON/OFF and its switch (the game's own animation, played to its end at once).</summary>
-    public void SetToggle(bool on)
+    /// <summary>A toggle's state: its ON/OFF and its switch (the game's own animation, played to its end at once unless animate).</summary>
+    public void SetToggle(bool on, bool animate = false)
     {
         Part("StateText")?.SetText(on ? "ON" : "OFF");
         var switching = (entry as UAS_SettingsEntry_Bool)?.ToggleOn ?? look?.Animation(Toggle, "ToggleOn");
         if (switching == null) return;
-        if (on) PlayOn(entry, switching, true, 100);
-        else PlayOn(entry, switching, false, 100);
+        PlayOn(entry, switching, on, animate ? 1 : 100);
     }
 
     /// <summary>A dropdown's chosen option.</summary>
@@ -252,7 +257,12 @@ public class GameRow : UUserWidget
         page?.Hovered(Index, Action);
     }
 
-    public override void OnMouseEnter(FGeometry geometry, FPointerEvent e) => Hovered();
+    public override void OnMouseEnter(FGeometry geometry, FPointerEvent e)
+    {
+        Hovered();
+        // The hovered row takes the focus, so SPACE and ENTER act on the row that's lit.
+        if (bIsFocusable && page != null && !page.Capturing()) SetKeyboardFocus();
+    }
 
     public override void OnMouseLeave(FPointerEvent e)
     {
@@ -344,12 +354,35 @@ public class GameRow : UUserWidget
     /// <summary>Clicked, or A or Enter: does the row's action (a toggle switches, a button row opens or runs).</summary>
     void Activate()
     {
-        if (Action != "") page?.Clicked(Index, Action);
+        if (Action == "") return;
+        // The game's toggle rows have no sound of their own here: they play the button rows' one.
+        Play(kind == Toggle ? page?.RowSound() : ButtonSound());
+        page?.Clicked(Index, Action);
+    }
+
+    /// <summary>The press sound of one of the game's buttons, as its settings play it.</summary>
+    static UObject? PressSound(UWidget? widget)
+    {
+        var button = widget as UCommonButtonBase;
+        var style = button?.GetStyle();
+        return button?.PressedSlateSoundOverride.ResourceObject ?? style?.PressedSlateSound.ResourceObject ?? button?.ClickedSlateSoundOverride.ResourceObject ?? style?.ClickedSlateSound.ResourceObject;
+    }
+
+    /// <summary>A button row's press sound, or null for the other kinds.</summary>
+    public UObject? ButtonSound() => kind == Button ? PressSound(GameUI.Find(entry, "Button_Navigate")) : null;
+
+    /// <summary>Plays one of the game's UI sounds, else the game's click.</summary>
+    void Play(UObject? sound)
+    {
+        if (sound is UAkAudioEvent wwise) UMSAudioStatics.PostUIEvent(wwise, this);
+        else if (sound is USoundBase plain) UGameplayStatics.PlaySound2D(this, plain, 1f, 1f, 0f, null, null, true);
+        else Sounds.Click(this);
     }
 
     /// <summary>Waits for the next key for one of the two boxes (focused, so the key comes here).</summary>
     void StartCapture(bool secondary)
     {
+        Play(PressSound(GameUI.Find(entry, secondary ? "Button_SecondaryKey" : "Button_PrimaryKey")));
         capturing = true;
         captureSecondary = secondary;
         SetKeyboardFocus();
@@ -370,7 +403,16 @@ public class GameRow : UUserWidget
     void Moved(double to)
     {
         if (step > 0) to = min + UKismetMathLibrary.Round64((to - min) / step) * step;
+        var before = value;
         ShowValue(to);
+        var now = UGameplayStatics.GetRealTimeSeconds(this);
+        if (value != before && entry is UAS_SettingsEntry_Scalar sounds && now - slideSound >= sounds.AudioMinSpacing)
+        {
+            slideSound = now;
+            // The game's sliders play the smooth sound, its pitch following the position (0 to 1), stepped or not.
+            USWUIConfigLibrary.SetGlobalRTPCValue(sounds.RTPCTag, (float)((value - min) / (max - min)), 0);
+            USWUIConfigLibrary.PostUIEventFromTag(sounds.SliderChangeAudio, entry);
+        }
         page?.SliderMoved(Index, (float)value);
     }
 }
